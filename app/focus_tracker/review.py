@@ -99,8 +99,10 @@ def run_claude(prompt: str, configured: str = "", timeout: int = 180) -> str:
     if isinstance(envelope, dict):
         if envelope.get("is_error") or envelope.get("api_error_status"):
             msg = str(envelope.get("result") or "unknown error").strip()
-            if "401" in msg or "authenticate" in msg.lower():
-                msg += " (sign in again: run `claude`, then /login)"
+            low = msg.lower()
+            if "401" in msg or "authenticate" in low or "oauth" in low or "/login" in low:
+                raise RuntimeError("Your Claude login has expired. Open a terminal, run claude, "
+                                   "type /login and sign in, then click Write AI review again.")
             raise RuntimeError(f"claude reported an error: {msg[:300]}")
         if "result" in envelope:
             return str(envelope["result"]).strip()

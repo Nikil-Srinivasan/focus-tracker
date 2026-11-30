@@ -154,6 +154,8 @@ class Dashboard:
 
     def plan(self, week: str | None) -> dict:
         """The saved plan for `week` (or the latest), plus a live preview of the last 7 days."""
+        if week == "preview":  # the "Last 7 days" choice: no saved week, just the live preview
+            week = None
         if week:
             self.parse_day(week)
         saved = self.store.get_plan(week)

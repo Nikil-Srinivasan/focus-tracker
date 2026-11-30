@@ -384,7 +384,7 @@ function targetText(t) {
 let planWeek = "";
 async function pagePlan() {
   const d = await (async () => {
-    const res = await fetch("/api/plan" + (planWeek ? `?week=${planWeek}` : ""));
+    const res = await fetch("/api/plan" + (planWeek && planWeek !== "preview" ? `?week=${encodeURIComponent(planWeek)}` : ""));
     if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || res.statusText);
     return res.json();
   })();
