@@ -113,7 +113,7 @@ def fake_claude(tmp_path):
 def test_run_claude_uses_stdin_and_json_envelope(fake_claude):
     out = review.run_claude("hello & | ^ %", fake_claude, timeout=30)
     assert out == "got 13 chars; args=-p --output-format json"  # prompt never on the command line
-    with pytest.raises(RuntimeError, match="sign in again"):
+    with pytest.raises(RuntimeError, match="login has expired"):
         review.run_claude("FAIL", fake_claude, timeout=30)
 
 
@@ -237,6 +237,11 @@ def test_plan_api_and_review(cfg, store, tmp_path):
     d = dash.get("/api/plan", {})
     assert d["weeks"] == ["2026-11-22"] and d["saved"]["end_day"] == "2026-11-22"
     assert d["preview"]["end_day"] == "2026-11-23"
+    # "Last 7 days" in the week picker sends week=preview; it must not be parsed as a date
+    p = dash.get("/api/plan", {"week": "preview"})
+    assert p["preview"]["end_day"] == "2026-11-23" and p["weeks"] == ["2026-11-22"]
+    with pytest.raises(ApiError):
+        dash.get("/api/plan", {"week": "last7"})
     assert dash.post("/api/plan/review", {"week": "2026-11-22"})["status"] == "running"
     for _ in range(50):
         if store.get_plan("2026-11-22")[2]:
